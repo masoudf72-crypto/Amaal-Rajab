@@ -1,0 +1,17 @@
+
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ir.mafatih.rajab'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'ir.mafatih.rajab'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+}
