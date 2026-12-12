@@ -1,22 +1,15 @@
 
-name: Build Rajab APK
+name: Build Amaal Rajab Release APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - master
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Java
@@ -25,14 +18,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Decode signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 \
+            -in signing/amaal-rajab-release.jks.enc \
+            -out app/release-key.jks \
+            -pass env:KEYSTORE_PASSWORD
 
-      - name: Build APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build Release APK
+        run: gradle --no-daemon assembleRelease
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Amaal-Rajab-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Amaal-Rajab-Release-APK
+          path: app/build/outputs/apk/release/*.apk
