@@ -28,6 +28,8 @@ jobs:
             -pass env:KEYSTORE_PASSWORD
 
       - name: Build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: gradle --no-daemon assembleRelease
 
       - name: Upload Release APK
