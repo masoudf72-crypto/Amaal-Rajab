@@ -1,0 +1,41 @@
+
+name: Generate Amaal Rajab Signing Key
+
+on:
+  workflow_dispatch:
+
+jobs:
+  generate-key:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          keytool -genkeypair -v \
+            -keystore amaal-rajab-release.jks \
+            -storetype JKS \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEYSTORE_PASSWORD" \
+            -alias amaalrajab \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Amaal Rajab, OU=Android, O=Amaal Rajab"
+
+      - name: Encrypt signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -salt \
+            -in amaal-rajab-release.jks \
+            -out amaal-rajab-release.jks.enc \
+            -pass env:KEYSTORE_PASSWORD
+          rm amaal-rajab-release.jks
+
+      - name: Upload encrypted key
+        uses: actions/upload-artifact@v4
+        with:
+          name: Amaal-Rajab-Encrypted-Key
+          path: amaal-rajab-release.jks.enc
